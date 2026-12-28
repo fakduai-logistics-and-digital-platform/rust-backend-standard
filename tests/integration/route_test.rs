@@ -196,6 +196,10 @@ async fn test_ws_route() {
 
     let app = init_routes(state.clone()).with_state(state);
 
+    use base64::Engine;
+    let nonce = uuid::Uuid::new_v4();
+    let encoded = base64::engine::general_purpose::STANDARD.encode(nonce.as_bytes());
+
     let response = app
         .oneshot(
             Request::builder()
@@ -204,7 +208,7 @@ async fn test_ws_route() {
                 .header("Connection", "Upgrade")
                 .header("Upgrade", "websocket")
                 .header("Sec-WebSocket-Version", "13")
-                .header("Sec-WebSocket-Key", base64::Engine::encode(&base64::engine::general_purpose::STANDARD, uuid::Uuid::new_v4().as_bytes()))
+                .header(axum::http::header::SEC_WEBSOCKET_KEY, encoded)
                 .body(Body::empty())
                 .unwrap(),
         )
