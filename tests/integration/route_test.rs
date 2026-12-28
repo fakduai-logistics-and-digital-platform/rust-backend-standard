@@ -38,7 +38,7 @@ async fn test_health_route() {
     let mut mock_mongo = MockMongoProvider::new();
     let mut mock_redis = MockRedisProvider::new();
     
-    let client_options = ClientOptions::parse("mongodb://localhost:27017").await.unwrap();
+    let client_options = ClientOptions::parse("mongodb://localhost:27017/?serverSelectionTimeoutMS=250").await.unwrap();
     let client = Client::with_options(client_options).unwrap();
     let dummy_db = client.database("test");
     mock_mongo.expect_database().return_const(dummy_db);
@@ -204,7 +204,7 @@ async fn test_ws_route() {
                 .header("Connection", "Upgrade")
                 .header("Upgrade", "websocket")
                 .header("Sec-WebSocket-Version", "13")
-                .header("Sec-WebSocket-Key", "SGVsbG8sIHdvcmxkIQ==")
+                .header("Sec-WebSocket-Key", base64::Engine::encode(&base64::engine::general_purpose::STANDARD, uuid::Uuid::new_v4().as_bytes()))
                 .body(Body::empty())
                 .unwrap(),
         )

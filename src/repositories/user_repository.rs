@@ -34,22 +34,22 @@ impl UserRepository {
 #[async_trait]
 impl IUserRepository for UserRepository {
     async fn create(&self, user: &User) -> Result<String, mongodb::error::Error> {
-        let result = self.collection.insert_one(user, None).await?;
+        let result = self.collection.insert_one(user).await?;
         Ok(result.inserted_id.as_str().unwrap().to_string())
     }
 
     async fn find_by_id(&self, id: &str) -> Result<Option<User>, mongodb::error::Error> {
-        self.collection.find_one(doc! { "_id": id }, None).await
+        self.collection.find_one(doc! { "_id": id }).await
     }
 
     async fn find_by_email(&self, email: &str) -> Result<Option<User>, mongodb::error::Error> {
         self.collection
-            .find_one(doc! { "email": email }, None)
+            .find_one(doc! { "email": email })
             .await
     }
 
     async fn update(&self, id: &str, update_doc: mongodb::bson::Document) -> Result<(), mongodb::error::Error> {
-         self.collection.update_one(doc! { "_id": id }, doc! { "$set": update_doc }, None).await?;
+         self.collection.update_one(doc! { "_id": id }, doc! { "$set": update_doc }).await?;
          Ok(())
     }
     
@@ -60,7 +60,7 @@ impl IUserRepository for UserRepository {
             .sort(doc! { "created_at": -1 })
             .build();
             
-        let mut cursor = self.collection.find(None, find_options).await?;
+        let mut cursor = self.collection.find(doc! {}).with_options(find_options).await?;
         let mut users = Vec::new();
         while let Some(user) = cursor.try_next().await? {
             users.push(user);
@@ -69,7 +69,7 @@ impl IUserRepository for UserRepository {
     }
 
     async fn count(&self) -> Result<u64, mongodb::error::Error> {
-        self.collection.count_documents(None, None).await
+        self.collection.count_documents(doc! {}).await
     }
 }
 
@@ -83,7 +83,7 @@ mod tests {
     #[tokio::test]
     async fn test_user_repository_methods_error() {
         let mut mock_db = MockMongoProvider::new();
-        let client_options = ClientOptions::parse("mongodb://localhost:27017").await.unwrap();
+        let client_options = ClientOptions::parse("mongodb://localhost:27017/?serverSelectionTimeoutMS=250").await.unwrap();
         let client = Client::with_options(client_options).unwrap();
         let dummy_db = client.database("test");
         mock_db.expect_database().return_const(dummy_db);
