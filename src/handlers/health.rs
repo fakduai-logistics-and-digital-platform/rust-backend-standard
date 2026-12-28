@@ -4,7 +4,7 @@ use crate::state::AppState;
 
 pub async fn health_check(State(state): State<AppState>) -> Json<Value> {
     // Check Mongo
-    let mongo_status = match state.db.database().run_command(mongodb::bson::doc! {"ping": 1}, None).await {
+    let mongo_status = match state.db.database().run_command(mongodb::bson::doc! {"ping": 1}).await {
         Ok(_) => "OK",
         Err(_) => "Error",
     };
@@ -42,7 +42,7 @@ mod tests {
         let mut mock_redis = MockRedisProvider::new();
         
         // สร้าง Database instance โดยไม่เชื่อมต่อจริง (ใช้ localhost เป็น placeholder)
-        let client_options = ClientOptions::parse("mongodb://localhost:27017").await.unwrap();
+        let client_options = ClientOptions::parse("mongodb://localhost:27017/?serverSelectionTimeoutMS=250").await.unwrap();
         let client = Client::with_options(client_options).unwrap();
         let dummy_db = client.database("test");
 
@@ -87,7 +87,7 @@ mod tests {
         let mut mock_redis = MockRedisProvider::new();
         
         // Mock error for database
-        let client_options = ClientOptions::parse("mongodb://localhost:27017").await.unwrap();
+        let client_options = ClientOptions::parse("mongodb://localhost:27017/?serverSelectionTimeoutMS=250").await.unwrap();
         let client = Client::with_options(client_options).unwrap();
         let dummy_db = client.database("test");
         mock_mongo.expect_database().return_const(dummy_db);

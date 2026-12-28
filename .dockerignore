@@ -2,7 +2,6 @@ target/
 .git/
 .env
 .claude/
-docs/
 api-collection/
 coverage*.txt
 k6_loadtest/

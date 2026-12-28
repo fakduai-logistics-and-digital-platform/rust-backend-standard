@@ -25,8 +25,8 @@ pub struct AuthResponse {
     pub user: UserResponse,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-struct Claims {
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct Claims {
     sub: String,
     role: String,
     exp: usize,
