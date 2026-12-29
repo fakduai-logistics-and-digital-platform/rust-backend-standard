@@ -1,0 +1,3 @@
+# Historical WebSocket handshake test nonce (base64 of Hello, World!).
+# Only this occurrence is a fixture. Current tests generate fresh nonces.
+d0a85c1ee0cb44ad21d99f795328b65614a30c4a:tests/integration/route_test.rs:generic-api-key:207
